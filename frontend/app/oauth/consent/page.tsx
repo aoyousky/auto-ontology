@@ -16,8 +16,11 @@ import {
 } from '@/auth/oauth-loopback';
 import { OauthStatus } from '@/app/oauth/OauthStatus';
 import { ButtonTheme, Size } from '@/enums/button';
+import { useTranslations } from 'next-intl';
+import { LanguageSwitcher } from '@/common/LanguageSwitcher';
 
 const ConsentForm = () => {
+	const t = useTranslations('oauth');
 	const params = useSearchParams();
 	const [submitting, setSubmitting] = useState(false);
 	const [error, setError] = useState<string | null>(null);
@@ -48,39 +51,31 @@ const ConsentForm = () => {
 			followOAuthRedirect(result.data.url);
 			return;
 		}
-		setError(result.error?.message ?? 'Could not complete authorization.');
+		setError(result.error?.message ?? t('authorizationError'));
 		setSubmitting(false);
 	};
 
 	if (outcome === 'granted') {
-		return (
-			<OauthStatus title="Thank You">
-				Authentication successful. You can close this page.
-			</OauthStatus>
-		);
+		return <OauthStatus title={t('thankYou')}>{t('authenticationSuccessful')}</OauthStatus>;
 	}
 
 	if (outcome === 'denied') {
-		return (
-			<OauthStatus title="Authorization Cancelled">
-				You can close this page and return to the application that started sign-in.
-			</OauthStatus>
-		);
+		return <OauthStatus title={t('authorizationCancelled')}>{t('cancelledHelp')}</OauthStatus>;
 	}
 
 	return (
 		<div className="flex w-full max-w-md flex-col gap-5">
 			<div className="space-y-2 text-center">
-				<h1 className="text-xl font-semibold text-heading">Authorize MCP access</h1>
+				<h1 className="text-xl font-semibold text-heading">{t('authorizeTitle')}</h1>
 				<p className="text-sm text-body dark:text-secondary">
-					{clientId} is requesting access to Auto Ontology as your account.
+					{t('clientRequest', { clientId })}
 				</p>
 			</div>
 
 			{scopes.length ? (
 				<div className="rounded-md border border-divider p-4">
 					<p className="mb-2 text-xs font-semibold text-body dark:text-secondary">
-						Requested access
+						{t('requestedAccess')}
 					</p>
 					<ul className="space-y-1 text-sm text-heading">
 						{scopes.map((scope) => (
@@ -100,7 +95,7 @@ const ConsentForm = () => {
 					disabled={submitting}
 					onClick={() => submit(false)}
 				>
-					Cancel
+					{t('cancel')}
 				</Button>
 				<Button
 					theme={ButtonTheme.Primary}
@@ -109,7 +104,7 @@ const ConsentForm = () => {
 					disabled={submitting}
 					onClick={() => submit(true)}
 				>
-					{submitting ? 'Authorizing…' : 'Authorize'}
+					{submitting ? t('authorizing') : t('authorize')}
 				</Button>
 			</div>
 		</div>
@@ -119,6 +114,9 @@ const ConsentForm = () => {
 const ConsentPage = () => (
 	<div className="flex h-full w-full items-center justify-center bg-surface-default p-6">
 		<div className="flex flex-col items-center gap-6">
+			<div className="self-end">
+				<LanguageSwitcher />
+			</div>
 			<div className="flex items-center gap-2">
 				<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />
 				<span className="text-xl font-semibold text-heading">Auto Ontology</span>

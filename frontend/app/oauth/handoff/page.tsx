@@ -9,6 +9,8 @@ import { useSearchParams } from 'next/navigation';
 import { Icon, IconName } from '@/common/icons';
 import { deliverLoopbackCallback, isLoopbackCallback } from '@/auth/oauth-loopback';
 import { OauthStatus } from '@/app/oauth/OauthStatus';
+import { useTranslations } from 'next-intl';
+import { LanguageSwitcher } from '@/common/LanguageSwitcher';
 
 // The page is public and takes its target from the query string, so it only
 // ever talks to a loopback listener. Anything else is refused rather than
@@ -24,6 +26,7 @@ const callbackError = (target: string | null): string | null => {
 };
 
 const HandoffStatus = () => {
+	const t = useTranslations('oauth');
 	const params = useSearchParams();
 	const target = params.get('url');
 	const error = callbackError(target);
@@ -38,16 +41,15 @@ const HandoffStatus = () => {
 		return <p className="text-center text-sm text-error-text">{error}</p>;
 	}
 
-	return (
-		<OauthStatus title="Thank You">
-			Authentication successful. You can close this page.
-		</OauthStatus>
-	);
+	return <OauthStatus title={t('thankYou')}>{t('authenticationSuccessful')}</OauthStatus>;
 };
 
 const HandoffPage = () => (
 	<div className="flex h-full w-full items-center justify-center bg-surface-default p-6">
 		<div className="flex flex-col items-center gap-6">
+			<div className="self-end">
+				<LanguageSwitcher />
+			</div>
 			<div className="flex items-center gap-2">
 				<Icon name={IconName.NvidiaLogo} className="h-6 w-6" />
 				<span className="text-xl font-semibold text-heading">Auto Ontology</span>

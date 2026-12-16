@@ -14,12 +14,14 @@ import { Button, SelectButton } from '@/common/Button';
 import { EmptyState } from '@/common/EmptyState';
 import { Size, ButtonTheme, SelectButtonTheme } from '@/enums/button';
 import { EmptyStateVariant } from '@/enums/emptyState';
-import { formatDate } from '@/common/date';
+import { formatLocalizedDate } from '@/common/date';
 import { Icon, IconName } from '@/common/icons';
 import { SkeletonRows } from '@/common/Skeleton';
 import { ConfirmModal } from '@/common/modal';
 import { PopoverMenu, type PopoverMenuItem } from '@/common/PopoverMenu';
 import { Text } from '@/common/Text';
+import { useTranslations } from 'next-intl';
+import { useLocale } from 'next-intl';
 
 type ChatSidebarProps = {
 	conversations: Conversation[];
@@ -48,6 +50,8 @@ function ConversationItem({
 	onDelete: () => void;
 	canDelete: boolean;
 }) {
+	const t = useTranslations('chat');
+	const locale = useLocale();
 	const [editing, setEditing] = useState(false);
 	const [confirmDelete, setConfirmDelete] = useState(false);
 	const [editValue, setEditValue] = useState(conv.title);
@@ -101,7 +105,7 @@ function ConversationItem({
 			>
 				<Text text={conv.title} />
 				<span className="mt-0.5 block text-xs text-secondary">
-					{formatDate(conv.createdAt, '(DD.MM.YY)')}
+					{formatLocalizedDate(conv.createdAt, locale)}
 				</span>
 			</SelectButton>
 
@@ -109,7 +113,7 @@ function ConversationItem({
 				className="absolute right-1 top-1.5 opacity-0 transition-opacity group-hover:opacity-100"
 				items={[
 					{
-						label: 'Rename',
+						label: t('rename'),
 						icon: <Icon name={IconName.Pencil} className="h-6 w-6" />,
 						onClick: () => {
 							setEditValue(conv.title);
@@ -121,7 +125,7 @@ function ConversationItem({
 					...(canDelete
 						? [
 								{
-									label: 'Delete',
+									label: t('delete'),
 									icon: <Icon name={IconName.Trash} className="h-6 w-6" />,
 									onClick: () => setConfirmDelete(true),
 									danger: true,
@@ -136,7 +140,7 @@ function ConversationItem({
 						iconOnly
 						type="button"
 						onClick={toggle}
-						aria-label="Conversation options"
+						aria-label={t('conversationOptions')}
 					>
 						<Icon name={IconName.DotsVertical} className="h-6 w-6" />
 					</Button>
@@ -146,8 +150,8 @@ function ConversationItem({
 			{canDelete ? (
 				<ConfirmModal
 					open={confirmDelete}
-					title="Delete Conversation"
-					message="Are you sure you want to delete this conversation? This action cannot be undone."
+					title={t('deleteTitle')}
+					message={t('deleteConfirm')}
 					onConfirm={() => {
 						setConfirmDelete(false);
 						onDelete();
@@ -170,6 +174,7 @@ export const ChatSidebar = ({
 	onToggle,
 	sidebarLoading = false,
 }: ChatSidebarProps) => {
+	const t = useTranslations('chat');
 	const { data } = useSession();
 	const canDelete = data?.user
 		? userCan({ id: data.user.id, role: data.user.role ?? null }, { conversation: ['delete'] })
@@ -185,7 +190,7 @@ export const ChatSidebar = ({
 					iconOnly
 					type="button"
 					onClick={onToggle}
-					aria-label="Toggle sidebar"
+					aria-label={t('toggleSidebar')}
 				>
 					<Icon name={IconName.Menu} className="h-6 w-6" />
 				</Button>
@@ -223,19 +228,19 @@ export const ChatSidebar = ({
 						full
 					>
 						<span className="text-xl text-action-text">+</span>
-						New Chat
+						{t('newChat')}
 					</Button>
 				</div>
 
 				<nav className="flex-1 overflow-y-auto px-2 pb-2">
 					{sidebarLoading ? (
-						<div className="py-2" role="status" aria-label="Loading conversations">
+						<div className="py-2" role="status" aria-label={t('loadingConversations')}>
 							<SkeletonRows rows={8} />
 						</div>
 					) : conversations.length === 0 ? (
 						<EmptyState
 							variant={EmptyStateVariant.Inline}
-							title="No Conversations Yet"
+							title={t('noConversations')}
 						/>
 					) : (
 						<ul className="space-y-0.5">

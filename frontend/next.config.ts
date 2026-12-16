@@ -5,6 +5,7 @@
 import path from 'node:path';
 import dotenv from 'dotenv';
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
 dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 
@@ -14,6 +15,7 @@ dotenv.config({ path: path.resolve(__dirname, '..', '.env') });
 // (see auth/proxy-backend.ts + withPermission). Rewrites bypass route handlers,
 // so they can't be access-controlled — hence the move.
 const nextConfig: NextConfig = {
+	experimental: { cpus: 2 },
 	output: process.env.NEXT_OUTPUT === 'standalone' ? 'standalone' : undefined,
 	outputFileTracingRoot: path.resolve(__dirname, '..'),
 	transpilePackages: ['@nvidia/foundations-react-core'],
@@ -27,4 +29,6 @@ const nextConfig: NextConfig = {
 	},
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin('./i18n/request.ts');
+
+export default withNextIntl(nextConfig);

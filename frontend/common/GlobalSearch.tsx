@@ -12,6 +12,7 @@ import {
 	searchApi,
 } from '@/api/search';
 import { Placeholders } from '@/assets/images/placeholders';
+import { useTranslations } from 'next-intl';
 import { EmptyState } from '@/common/EmptyState';
 import { searchObjectTypeFromHit } from '@/common/globalSearchMeta';
 import { HeaderIcon } from '@/common/HeaderIcon';
@@ -157,6 +158,7 @@ export type GlobalSearchModalProps = {
  * and part of what gets stored.
  */
 export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => {
+	const t = useTranslations('search');
 	const router = useRouter();
 	const [query, setQuery] = useState('');
 	const [selectedTab, setSelectedTab] = useState(GLOBAL_SEARCH_ALL_TAB);
@@ -319,8 +321,8 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 					<InputsSearch
 						value={query}
 						onChange={handleQueryChange}
-						placeholder="Search…"
-						aria-label="Search Auto Ontology"
+						placeholder={t('search')}
+						aria-label={t('searchProduct')}
 						autoFocus
 						className="w-full"
 					/>
@@ -365,6 +367,7 @@ export const GlobalSearchModal = ({ open, onClose }: GlobalSearchModalProps) => 
 
 /** The top bar's search pill and the dialog it opens. */
 export const GlobalSearch = () => {
+	const t = useTranslations('search');
 	const [open, setOpen] = useState(false);
 
 	// ⌘/ (Ctrl+/ elsewhere) opens the search from anywhere, as the label says.
@@ -384,7 +387,7 @@ export const GlobalSearch = () => {
 			<button
 				type="button"
 				onClick={() => setOpen(true)}
-				aria-label="Search Auto Ontology"
+				aria-label={t('searchProduct')}
 				aria-keyshortcuts="Meta+/ Control+/"
 				className="group inline-flex cursor-pointer items-center rounded-[28px] bg-surface-text-edit py-1.5 pl-3 pr-4 text-sm text-link hover:text-link-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-link/40"
 			>
@@ -395,7 +398,7 @@ export const GlobalSearch = () => {
 					<span className="hidden group-hover:block">
 						<HeaderIcon name="search-hover" />
 					</span>
-					Search Auto Ontology (⌘/)
+					{t('searchShortcut')}
 				</span>
 			</button>
 			<GlobalSearchModal open={open} onClose={() => setOpen(false)} />

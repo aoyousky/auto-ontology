@@ -5,15 +5,12 @@
 'use client';
 
 import { Icon, IconName } from '@/common/icons';
-import {
-	SEARCH_TYPE_ICON,
-	SEARCH_TYPE_TAB_LABEL,
-	SEARCH_TYPE_TAB_ORDER,
-} from '@/common/globalSearchMeta';
+import { SEARCH_TYPE_ICON, SEARCH_TYPE_TAB_ORDER } from '@/common/globalSearchMeta';
 import { SkeletonBlock } from '@/common/Skeleton';
 import { GLOBAL_SEARCH_ALL_TAB } from '@/constants/search';
 import { SearchObjectType } from '@/enums/search';
 import { SkeletonVariant } from '@/enums/skeleton';
+import { useTranslations } from 'next-intl';
 
 type GlobalSearchTabsProps = {
 	counts: Record<string, number>;
@@ -44,6 +41,20 @@ export const GlobalSearchTabsSkeleton = () => (
 );
 
 export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTabsProps) => {
+	const t = useTranslations('search');
+	const typeLabels: Record<SearchObjectType, string> = {
+		[SearchObjectType.Term]: t('terms'),
+		[SearchObjectType.Attribute]: t('columnAttributes'),
+		[SearchObjectType.SqlAttribute]: t('sqlAttributes'),
+		[SearchObjectType.Analysis]: t('analyses'),
+		[SearchObjectType.PqlAnalysis]: t('pqlAnalyses'),
+		[SearchObjectType.Db]: t('databases'),
+		[SearchObjectType.Schema]: t('schemas'),
+		[SearchObjectType.Table]: t('tables'),
+		[SearchObjectType.View]: t('views'),
+		[SearchObjectType.Column]: t('columns'),
+		[SearchObjectType.Tag]: t('tags'),
+	};
 	const allCount = totalGlobalSearchCount(counts);
 	const typeTabs = SEARCH_TYPE_TAB_ORDER.filter((type) => (counts[type] ?? 0) > 0);
 
@@ -52,7 +63,7 @@ export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTab
 	return (
 		<div
 			role="tablist"
-			aria-label="Search result types"
+			aria-label={t('resultTypes')}
 			className="flex flex-wrap gap-2 px-2 pb-2"
 		>
 			<button
@@ -63,7 +74,7 @@ export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTab
 				className={tabClass(selected === GLOBAL_SEARCH_ALL_TAB)}
 			>
 				<Icon name={IconName.Exploration} className="h-6 w-6 shrink-0" />
-				<span className="text-sm font-semibold">All</span>
+				<span className="text-sm font-semibold">{t('all')}</span>
 				<span className="text-sm font-normal">{allCount.toLocaleString()}</span>
 			</button>
 			{typeTabs.map((type) => {
@@ -78,7 +89,7 @@ export const GlobalSearchTabs = ({ counts, selected, onSelect }: GlobalSearchTab
 						className={tabClass(isSelected)}
 					>
 						<Icon name={SEARCH_TYPE_ICON[type]} className="h-6 w-6 shrink-0" />
-						<span className="text-sm font-semibold">{SEARCH_TYPE_TAB_LABEL[type]}</span>
+						<span className="text-sm font-semibold">{typeLabels[type]}</span>
 						<span className="text-sm font-normal">
 							{(counts[type] ?? 0).toLocaleString()}
 						</span>

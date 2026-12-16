@@ -15,11 +15,13 @@ import { SelectButtonTheme } from '@/enums/button';
 import { useThemeMode } from '@/lib/theme';
 import type { MenuIconName, ThemeMode } from '@/types/theme';
 import { initials } from '@/lib/initials';
+import { useTranslations } from 'next-intl';
+import { LanguageSwitcher } from '@/common/LanguageSwitcher';
 
-const MODE_OPTIONS: { value: ThemeMode; label: string }[] = [
-	{ value: 'light', label: 'Light' },
-	{ value: 'dark', label: 'Dark' },
-	{ value: 'device', label: 'Default' },
+const MODE_OPTIONS: { value: ThemeMode; labelKey: 'modeLight' | 'modeDark' | 'modeDefault' }[] = [
+	{ value: 'light', labelKey: 'modeLight' },
+	{ value: 'dark', labelKey: 'modeDark' },
+	{ value: 'device', labelKey: 'modeDefault' },
 ];
 
 /**
@@ -48,6 +50,7 @@ const itemClasses =
 	'flex w-full items-center gap-1 py-1 pl-3 text-left text-sm leading-5 text-body transition-colors hover:bg-action-light-hover hover:text-action-text active:bg-action-selected active:text-action-text disabled:cursor-not-allowed disabled:text-disabled disabled:hover:bg-transparent';
 
 export const UserMenu = ({ version }: { version?: string }) => {
+	const t = useTranslations('userMenu');
 	const { data } = useSession();
 	const router = useRouter();
 	const [signingOut, setSigningOut] = useState(false);
@@ -93,7 +96,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 					onClick={toggle}
 					aria-haspopup="menu"
 					aria-expanded={open}
-					aria-label="User menu"
+					aria-label={t('label')}
 				>
 					<UserAvatar size="lg" image={user.image}>
 						{initial}
@@ -128,7 +131,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 							}}
 						>
 							<MenuIcon name="user" />
-							My Profile
+							{t('profile')}
 						</button>
 						{canManageTokens ? (
 							<button
@@ -140,13 +143,13 @@ export const UserMenu = ({ version }: { version?: string }) => {
 								}}
 							>
 								<MenuIcon name="api-tokens" />
-								API Tokens
+								{t('apiTokens')}
 							</button>
 						) : null}
 						<div className="flex items-center justify-between py-1 pr-3 pl-3 text-sm leading-5 text-body">
 							<span className="flex items-center gap-1">
 								<MenuIcon name="theme" />
-								Mode
+								{t('mode')}
 							</span>
 							<Popover
 								// `menu` gives the list arrow-key navigation, focus on the checked
@@ -160,10 +163,13 @@ export const UserMenu = ({ version }: { version?: string }) => {
 										onClick={toggle}
 										aria-haspopup="menu"
 										aria-expanded={open}
-										aria-label="Mode"
+										aria-label={t('mode')}
 										className={`flex items-center rounded-lg border border-action py-px pr-1 pl-2 text-xs leading-[18px] text-action-text transition-colors hover:bg-action-button-hover hover:text-on-button ${open ? 'bg-action-button-hover text-on-button' : ''}`}
 									>
-										{MODE_OPTIONS.find((o) => o.value === mode)?.label}
+										{t(
+											MODE_OPTIONS.find((o) => o.value === mode)?.labelKey ??
+												'modeDefault',
+										)}
 										<MenuIcon name="chevron" />
 									</button>
 								)}
@@ -186,12 +192,15 @@ export const UserMenu = ({ version }: { version?: string }) => {
 														: 'text-body'
 												}`}
 											>
-												{option.label}
+												{t(option.labelKey)}
 											</button>
 										))}
 									</div>
 								)}
 							</Popover>
+						</div>
+						<div className="flex justify-end py-1 pr-3 pl-3">
+							<LanguageSwitcher />
 						</div>
 						<button
 							type="button"
@@ -202,7 +211,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 							}}
 						>
 							<MenuIcon name="sign-out" />
-							{signingOut ? 'Signing Out…' : 'Sign Out'}
+							{signingOut ? t('signingOut') : t('signOut')}
 						</button>
 						{version ? (
 							<>
@@ -210,7 +219,7 @@ export const UserMenu = ({ version }: { version?: string }) => {
 									<div className="h-px bg-[var(--color-menu-divider)]" />
 								</div>
 								<p className="py-1.5 pl-3 text-left text-xs leading-[18px] text-disabled">
-									Version {version}
+									{t('version', { version })}
 								</p>
 							</>
 						) : null}

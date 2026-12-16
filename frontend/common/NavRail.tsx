@@ -7,6 +7,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Icon, IconName } from '@/common/icons';
+import { useTranslations } from 'next-intl';
 
 /** Menu icons the design ships, each in default, hover and selected versions. */
 type DesignIconName =
@@ -141,9 +142,20 @@ export const NavRail = ({
 	showAnalysis?: boolean;
 }) => {
 	const pathname = usePathname();
+	const t = useTranslations('navigation');
 	const visibleItems = navItems.filter(
 		(item) => (!item.adminOnly || isAdmin) && (showAnalysis || item.href !== '/analysis'),
 	);
+	const labels: Record<string, string> = {
+		'/chat': t('chat'),
+		'/discovery': t('discovery'),
+		'/terms': t('glossary'),
+		'/analysis': t('analyses'),
+		'/exploration': t('exploration'),
+		'/data': t('data'),
+		'/analytics': t('analytics'),
+		'/settings': t('settings'),
+	};
 
 	const renderItem = (item: NavItem) => {
 		const isActive = pathname.startsWith(item.href);
@@ -179,7 +191,7 @@ export const NavRail = ({
 				<span
 					className={`relative flex h-9 min-w-0 flex-1 items-center rounded-r-lg pr-3 text-sm whitespace-nowrap ${labelColor}`}
 				>
-					<span className="truncate">{item.label}</span>
+					<span className="truncate">{labels[item.href]}</span>
 				</span>
 			</Link>
 		);
