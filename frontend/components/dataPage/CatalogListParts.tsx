@@ -126,6 +126,7 @@ export const CatalogToolbar = ({
 	view,
 	onViewChange,
 	onEdit,
+	additionalActions,
 	editing,
 }: CatalogToolbarProps) => {
 	const [ref, scrolled] = useScrolled<HTMLDivElement>();
@@ -143,6 +144,7 @@ export const CatalogToolbar = ({
 				className="min-w-0 flex-1"
 			/>
 			<div className="flex shrink-0 items-center gap-2">
+				{additionalActions}
 				{/* The button shows the view it switches to, not the one on screen. */}
 				<ToolbarIconButton
 					disabled={editing != null}

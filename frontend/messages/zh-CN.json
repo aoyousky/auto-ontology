@@ -25,6 +25,10 @@
 		"analytics": "分析看板",
 		"settings": "设置"
 	},
+	"data": {
+		"addDataSource": "添加数据源",
+		"emptyDescription": "添加数据库连接后，即可浏览其数据目录。"
+	},
 	"search": {
 		"all": "全部",
 		"resultTypes": "搜索结果类型",

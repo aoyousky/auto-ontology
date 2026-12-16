@@ -34,6 +34,8 @@ import { TAGS_SECTION_ID, fetchTagOptions, stagedTagIds, syncTags } from '@/lib/
 import { canEditEntity } from '@/lib/owners';
 import { fetchOwnerDirectory, ownerQueries } from '@/lib/queries/owners';
 import { useSession } from '@/auth/auth-client';
+import { isExactAdmin } from '@/auth/exact-admin';
+import { useTranslations } from 'next-intl';
 import {
 	mergeColumnsIntoTable,
 	mergeSchemasIntoDatabase,
@@ -112,6 +114,8 @@ export function DataWorkspaceView() {
 	// vocabulary at each table and column.
 	const queryClient = useQueryClient();
 	const { data: session } = useSession();
+	const t = useTranslations('data');
+	const canManageConnections = isExactAdmin(session?.user?.role);
 	const { data: owners = [] } = useQuery(ownerQueries.all());
 	const router = useRouter();
 	const searchParams = useSearchParams();
@@ -547,6 +551,17 @@ export function DataWorkspaceView() {
 				variant={EmptyStateVariant.Borderless}
 				icon={IconName.Database}
 				title="No Databases Found"
+				description={canManageConnections ? t('emptyDescription') : undefined}
+				action={
+					canManageConnections
+						? {
+								label: t('addDataSource'),
+								icon: IconName.Database,
+								onClick: () => router.push('/settings/connections'),
+								shadow: false,
+							}
+						: undefined
+				}
 			/>
 		);
 	}
@@ -573,6 +588,11 @@ export function DataWorkspaceView() {
 					<DataConnectorCards
 						databases={treeDatabases}
 						owners={owners}
+						onAddConnection={
+							canManageConnections
+								? () => router.push('/settings/connections')
+								: undefined
+						}
 						onSaveDatabase={handleSaveSchema}
 						canEditDatabase={(database) =>
 							canEditEntity({

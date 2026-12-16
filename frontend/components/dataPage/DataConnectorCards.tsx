@@ -5,6 +5,7 @@
 'use client';
 
 import { Table } from '@/common/Table';
+import { Button } from '@/common/Button';
 import type { TableColumn } from '@/types/table';
 import { NoResults } from '@/common/EmptyState';
 import { CatalogToolbar, RangeFooter, CARD_SURFACE } from './CatalogListParts';
@@ -21,6 +22,8 @@ import { searchConnectors } from '@/lib/data/connector-list';
 import { findOwner, ownerChoices } from '@/lib/owners';
 import { OwnersSelect } from '@/common/OwnersSelect';
 import { OwnerPermission } from '@/types/owners';
+import { ButtonTheme } from '@/enums/button';
+import { useTranslations } from 'next-intl';
 import type {
 	ConnectorCardProps,
 	ConnectorEdit,
@@ -213,7 +216,9 @@ export const DataConnectorCards = ({
 	owners,
 	onSaveDatabase,
 	canEditDatabase,
+	onAddConnection,
 }: DataConnectorCardsProps) => {
+	const t = useTranslations('data');
 	const [query, setQuery] = useState('');
 	const [view, setView] = useCatalogView();
 	// Edit mode: the changes not yet saved, by connector.
@@ -270,6 +275,18 @@ export const DataConnectorCards = ({
 				onQueryChange={setQuery}
 				searchPlaceholder="Search Data Models…"
 				searchLabel="Search data connectors"
+				additionalActions={
+					onAddConnection ? (
+						<Button
+							theme={ButtonTheme.Primary}
+							onClick={onAddConnection}
+							iconPosition="left"
+						>
+							<Icon name={IconName.Database} className="h-6 w-6" aria-hidden />
+							{t('addDataSource')}
+						</Button>
+					) : null
+				}
 				view={view}
 				onViewChange={setView}
 				onEdit={

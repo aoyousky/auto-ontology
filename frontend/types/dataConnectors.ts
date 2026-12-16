@@ -12,6 +12,8 @@ import type { TagChip } from './tags';
 export type DataConnectorCardsProps = {
 	databases: Database[];
 	owners: Owner[];
+	/** Opens the admin-managed connection setup from the Data landing page. */
+	onAddConnection?: () => void;
 	/** Saves one connector's edit-mode changes; without it the page has no Edit button. */
 	onSaveDatabase?: (
 		databaseId: string,
@@ -75,6 +77,8 @@ export type CatalogToolbarProps = {
 	downloadDisabled?: boolean;
 	/** Shows the Edit button when given. */
 	onEdit?: () => void;
+	/** Optional page-specific action rendered alongside the toolbar controls. */
+	additionalActions?: ReactNode;
 	/** Edit mode: Discard and Save replace Edit, and the view switch is off. */
 	editing?: { onDiscard: () => void; onSave: () => void; saving: boolean; canSave: boolean };
 };

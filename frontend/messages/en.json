@@ -25,6 +25,10 @@
 		"analytics": "Analytics",
 		"settings": "Settings"
 	},
+	"data": {
+		"addDataSource": "Add Data Source",
+		"emptyDescription": "Add a database connection to start exploring its data catalog."
+	},
 	"search": {
 		"all": "All",
 		"resultTypes": "Search result types",
